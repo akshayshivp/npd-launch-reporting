@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pure Linen New Launches — Exploration Report</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1: #fcfcfb;
+    --page: #f9f9f7;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --baseline: #c3c2b7;
+    --border: rgba(11,11,11,0.10);
+    --seq-250: #86b6ef; --seq-300: #6da7ec; --seq-350: #5598e7; --seq-400: #3987e5;
+    --seq-450: #2a78d6; --seq-500: #256abf; --seq-550: #1c5cab; --seq-600: #184f95; --seq-650: #104281;
+    --accent: #2a78d6;
+    --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
+    --delta-good: #006300;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface-1: #1a1a19;
+      --page: #0d0d0d;
+      --text-primary: #ffffff;
+      --text-secondary: #c3c2b7;
+      --muted: #898781;
+      --grid: #2c2c2a;
+      --baseline: #383835;
+      --border: rgba(255,255,255,0.10);
+      --accent: #3987e5;
+      --delta-good: #0ca30c;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--page); color: var(--text-primary);
+    padding: 28px 20px 60px; line-height: 1.45;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; }
+  header h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
+  header .sub { color: var(--text-secondary); font-size: 13.5px; margin-top: 6px; max-width: 72ch; }
+  header .sub b { font-weight: 600; }
+  .chip { display:inline-block; font-size:11.5px; padding:2px 8px; border:1px solid var(--border); border-radius:99px; color:var(--text-secondary); margin-right:6px; margin-top:10px; background:var(--surface-1); }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 10px; margin-top: 22px; }
+  .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .tile .lbl { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+  .tile .val { font-size: 27px; font-weight: 700; margin-top: 4px; letter-spacing: -0.01em; }
+  .tile .note { font-size: 11.5px; color: var(--text-secondary); margin-top: 3px; }
+
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-top: 16px; }
+  .card h2 { font-size: 15px; font-weight: 700; }
+  .card .desc { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; margin-bottom: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
+
+  svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .axis-lbl { fill: var(--muted); font-size: 11px; }
+  .bar-lbl { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+  /* category rows */
+  .catrow { display: grid; grid-template-columns: 150px 1fr 168px; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--grid); font-size: 12.5px; }
+  .catrow:last-child { border-bottom: none; }
+  .catrow .nm { font-weight: 600; }
+  .catrow .meta { color: var(--text-secondary); font-variant-numeric: tabular-nums; text-align: right; font-size: 11.5px; }
+  .track { height: 14px; background: var(--grid); border-radius: 4px; overflow: hidden; position: relative; }
+  .fill { height: 100%; border-radius: 4px 0 0 4px; }
+  .track .pct { position:absolute; right:6px; top:0; line-height:14px; font-size:10.5px; color:var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding: 8px 8px; border-bottom: 1px solid var(--baseline); cursor: pointer; user-select: none; white-space: nowrap; }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td { padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+  tr:hover td { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  td .t { font-weight: 550; }
+  td .c { color: var(--muted); font-size: 11px; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 99px; white-space: nowrap; }
+  .b-good { color: var(--delta-good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+  .b-warn { color: var(--text-primary); background: color-mix(in srgb, var(--warning) 22%, transparent); }
+  .b-serious { color: var(--text-primary); background: color-mix(in srgb, var(--serious) 22%, transparent); }
+  .b-crit { color: var(--critical); background: color-mix(in srgb, var(--critical) 13%, transparent); }
+  .mini { display:inline-block; width: 54px; height: 8px; background: var(--grid); border-radius: 3px; overflow: hidden; vertical-align: middle; margin-right: 6px; }
+  .mini i { display:block; height:100%; background: var(--accent); border-radius: 3px 0 0 3px; }
+
+  .insights li { margin: 8px 0 8px 18px; font-size: 13px; }
+  .insights b { font-weight: 650; }
+  .foot { color: var(--muted); font-size: 11.5px; margin-top: 18px; max-width: 90ch; }
+
+  #tip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.18); border-radius: 8px; padding: 8px 10px; font-size: 12px; display: none; z-index: 10; }
+  #tip .tt { font-weight: 650; } #tip .tv { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Pure Linen — New Launch Exploration Report</h1>
+    <div class="sub">All products launched in the last 6 months with <b>“Pure Linen”</b> in the listing title, now grouped in the Shopify collection <b>New Launches – Pure Linen</b> (24 products). The 22 apparel styles all went live on <b>June 12, 2026</b> (39 days ago); 2 combo listings date to Feb 13, 2026. Sales are net units from launch through July 21, 2026.</div>
+    <div>
+      <span class="chip">Store: saadaa-design</span>
+      <span class="chip">Collection: new-launches-pure-linen</span>
+      <span class="chip">Window: Jun 12 – Jul 21, 2026</span>
+      <span class="chip">Source: Shopify Analytics (ShopifyQL)</span>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="tile"><div class="lbl">Units sold</div><div class="val">1,325</div><div class="note">net items, since launch</div></div>
+    <div class="tile"><div class="lbl">Net sales</div><div class="val">₹21.48L</div><div class="note">₹2,148,338 cohort total</div></div>
+    <div class="tile"><div class="lbl">Sell-through (STR)</div><div class="val">59.7%</div><div class="note">sold ÷ (sold + on hand)</div></div>
+    <div class="tile"><div class="lbl">Items sold / day</div><div class="val">34.0</div><div class="note">cohort avg over 39 days</div></div>
+    <div class="tile"><div class="lbl">Days on hand (DOH)</div><div class="val">26</div><div class="note">at current run rate</div></div>
+    <div class="tile"><div class="lbl">Inventory left</div><div class="val">894</div><div class="note">units across 22 styles</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Weekly units sold — launch cohort</h2>
+    <div class="desc">Net items per week across all 22 apparel launches. Week of Jul 20 is partial (2 days).</div>
+    <svg id="weekly" width="100%" height="210" viewBox="0 0 1020 210" role="img" aria-label="Weekly units sold column chart"></svg>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Sell-through by category</h2>
+      <div class="desc">STR since launch · right column: items/day · DOH · units left</div>
+      <div id="cats"></div>
+    </div>
+    <div class="card">
+      <h2>Men vs Women</h2>
+      <div class="desc">Women's styles are carrying the launch.</div>
+      <div id="gender"></div>
+      <ul class="insights" style="margin-top:10px">
+        <li><b>Women:</b> 1,087 units · 71.9% STR · 27.9/day · DOH 15</li>
+        <li><b>Men:</b> 238 units · 33.7% STR · 6.1/day · DOH 77</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Product-level KPIs — all 24 launches</h2>
+    <div class="desc">Click a column header to sort. STR = units sold ÷ (units sold + current inventory). DOH = current inventory ÷ items sold per day.</div>
+    <div style="overflow-x:auto"><table id="tbl">
+      <thead><tr>
+        <th data-k="title">Product</th>
+        <th data-k="sold" class="num">Sold</th>
+        <th data-k="inventory" class="num">On hand</th>
+        <th data-k="str" class="num">STR</th>
+        <th data-k="ipd" class="num">Items/day</th>
+        <th data-k="doh" class="num">DOH</th>
+        <th data-k="sales" class="num">Net sales</th>
+        <th data-k="flag">Signal</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h2>What the data says</h2>
+    <ul class="insights">
+      <li><b>Collared Shirt Tops are the breakout — restock now.</b> 93.8% STR and just 3 days of stock left across the style. Khakhi (158 sold) and Rose Taupe (118 sold) sold out completely and sit in Draft status; Blush Pink has 1 unit left and Black has 2. This style is leaving revenue on the table every day it's out of stock.</li>
+      <li><b>Halter Neck Tops are healthy (59.7% STR)</b>, led by Rose Taupe (131 sold, DOH 10) and Khakhi (108 sold). The exception is Cream — 116 units on hand against 1/day (DOH 113); it looks over-bought relative to its colour siblings.</li>
+      <li><b>Men's linen shirts are moving slowly.</b> Full Sleeve (34.8% STR, DOH 73) and Short Sleeve (32.5% STR, DOH 81) both have 2.5+ months of cover. No urgency to reorder; worth testing price/creative before the season fades.</li>
+      <li><b>Weakest launch: Women Cream Notch Collar Shirt</b> — 7 units in 39 days (0.18/day, DOH 189). It launched with the June 12 batch; worth checking imagery, discoverability, or size availability.</li>
+      <li><b>Momentum is cooling gently:</b> weekly units peaked at 295 (week of Jun 15) and eased to 154 by the week of Jul 13 (−48% from peak). Still ~22/day in the latest full week, but the launch spike is behind us.</li>
+      <li><b>The two Feb combo listings are dead weight:</b> 0 sales and 0 inventory in 5+ months. Consider archiving or restocking deliberately.</li>
+      <li><b>Housekeeping:</b> a June 23 batch of "Price Test" duplicate listings (UNLISTED) shares these titles — they were excluded here, but 2 stray units sold through them. The two sold-out Draft collared tops were included in the collection so they reappear when restocked.</li>
+    </ul>
+    <div class="foot">
+      Definitions — <b>STR</b> (sell-through rate): net units sold since launch ÷ (net units sold + current sellable inventory). <b>Items/day</b>: net units sold ÷ 39 days live (158 for the Feb combos). <b>DOH</b> (days on hand): current inventory ÷ items/day; assumes the launch-to-date run rate holds. Net units include returns (negative weeks netted). Data pulled live from Shopify Admin & Analytics on Jul 21, 2026.
+    </div>
+  </div>
+
+  <div class="card" id="glossary">
+    <h2>Glossary — what every term means</h2>
+    <div class="desc">Plain-language definitions of every KPI and term used in this report.</div>
+    <style>.gloss{display:grid;grid-template-columns:1fr 1fr;gap:2px 26px}@media(max-width:820px){.gloss{grid-template-columns:1fr}}
+    .gterm{padding:7px 0;border-bottom:1px solid var(--grid)}.gterm dt{font-weight:650;font-size:12.5px}.gterm dd{margin:2px 0 0;font-size:12px;color:var(--text-secondary)}</style>
+    <dl class="gloss"><div class="gterm"><dt>STR — Sell-Through Rate</dt><dd>Units sold since launch ÷ (units sold + current inventory). "Of everything we had, how much is gone?" 100% = sold out.</dd></div><div class="gterm"><dt>DOH — Days On Hand</dt><dd>Current inventory ÷ items sold per day. How many days stock lasts at the current selling speed. Low DOH on a winner = restock urgently.</dd></div><div class="gterm"><dt>Items sold / day</dt><dd>Net units sold ÷ days since launch. The product's average selling speed.</dd></div><div class="gterm"><dt>Net sales</dt><dd>Sales after discounts and returns are deducted. Gross sales = before both.</dd></div><div class="gterm"><dt>Discount depth</dt><dd>1 − (net ÷ gross sales). The average % of sticker price given away across all offers.</dd></div><div class="gterm"><dt>MRP / ASP</dt><dd>MRP = listed price. ASP (average selling price) = what customers actually paid per unit, net of offers.</dd></div><div class="gterm"><dt>Realized price ratio</dt><dd>Net ASP ÷ MRP — the share of sticker price actually collected, compared against the plan set before launch. Below plan = unplanned discounting.</dd></div><div class="gterm"><dt>Markdown-free share</dt><dd>% of units sold on shelf terms only (launch offer + Buy-3-Get-1) with no extra coupons or price cuts.</dd></div><div class="gterm"><dt>Launch index</dt><dd>This launch's units/day ÷ the average of our last 4 launches at the same day count × 100. 100 = a typical SAADAA launch; 118 = 18% faster.</dd></div><div class="gterm"><dt>Decay curve</dt><dd>Week-by-week units after launch: the spike, then the settle. Tells us when launch momentum ends and steady demand begins.</dd></div><div class="gterm"><dt>Stockout lost revenue</dt><dd>Days out of stock × the product's pre-stockout daily rate × ASP — revenue we'd have made if stock hadn't broken.</dd></div><div class="gterm"><dt>PDP</dt><dd>Product Detail Page — the product's page on the website.</dd></div><div class="gterm"><dt>ATC rate — Add-to-Cart</dt><dd>Sessions that added the product to cart ÷ PDP sessions. Measures how convincing the page + price are.</dd></div><div class="gterm"><dt>CVR — Conversion Rate</dt><dd>Orders ÷ sessions. Always read per traffic source — cold ad traffic converts far lower than email.</dd></div><div class="gterm"><dt>Traffic mix</dt><dd>Where sessions came from: paid / organic / email / direct.</dd></div><div class="gterm"><dt>UTM</dt><dd>Tags on every ad, email and SMS link (utm_source, utm_medium, utm_campaign) that let us attribute each order to a source.</dd></div><div class="gterm"><dt>Source split (UTM)</dt><dd>Units and revenue by last non-direct click: paid ads · organic (search/social) · email &amp; CRM (retention) · direct.</dd></div><div class="gterm"><dt>New vs repeat</dt><dd>First-time customers vs returning customers — split of units, revenue, AOV and basket size.</dd></div><div class="gterm"><dt>Return rate</dt><dd>Units returned ÷ units DELIVERED. Never includes RTO.</dd></div><div class="gterm"><dt>Exchange share</dt><dd>Exchanges ÷ total return requests. High share = size swaps (fixable), not product rejection.</dd></div><div class="gterm"><dt>RTO — Return To Origin</dt><dd>Shipment never delivered (courier failure / COD refusal) and came back. Measured on dispatched units. A delivery problem, not a product problem.</dd></div><div class="gterm"><dt>Basket size</dt><dd>Units per order for orders containing a launch product. Store average is the benchmark.</dd></div><div class="gterm"><dt>Attach rate</dt><dd>% of launch orders that also contain at least one other product.</dd></div><div class="gterm"><dt>Launch cross-sell</dt><dd>% of launch orders containing 2+ launch styles.</dd></div><div class="gterm"><dt>Solo-order share</dt><dd>% of launch orders with only the launch item — high share means the launch isn't feeding the catalogue.</dd></div><div class="gterm"><dt>B3G1 participation</dt><dd>% of launch units sold inside Buy-3-Get-1 baskets vs standalone.</dd></div><div class="gterm"><dt>Bought-together combinations</dt><dd>The specific product pairs that appear most often in the same order — bundle and cross-sell candidates.</dd></div><div class="gterm"><dt>AOV / AOV uplift</dt><dd>Average order value; uplift = launch-order AOV vs store AOV.</dd></div><div class="gterm"><dt>Contribution margin</dt><dd>Net sales − COGS − shipping − returns cost − ad spend, as % of net sales. Does the product make money?</dd></div><div class="gterm"><dt>ROAS / CAC</dt><dd>Return on ad spend (revenue ÷ spend) and customer acquisition cost (spend ÷ new customers).</dd></div><div class="gterm"><dt>Channel mix / Channel STR</dt><dd>Share of units per channel (Website / Amazon / Myntra / Store), and each channel's sell-through vs the stock allocated to it.</dd></div><div class="gterm"><dt>STR vs allocation</dt><dd>On a channel view, STR is measured against that channel's stock allocation, not total stock.</dd></div><div class="gterm"><dt>Scale / Iterate / Kill</dt><dd>The three verdicts: restock &amp; push · fix and relaunch · clear and don't reorder.</dd></div></dl>
+  </div>
+</div>
+<div id="tip"></div>
+
+<script>
+const P = [
+ ["Women Khakhi Pure Linen Collared Shirt Top","Collared Shirt Top",158,0,278274,100.0,4.05,0,"soldout"],
+ ["Women Rose Taupe Pure Linen Halter Neck Top","Halter Neck Top",131,32,180311,80.4,3.36,10,"good"],
+ ["Women Rose Taupe Pure Linen Collared Shirt Top","Collared Shirt Top",118,0,211378,100.0,3.03,0,"soldout"],
+ ["Women Blush Pink Pure Linen Collared Shirt Top","Collared Shirt Top",114,1,205276,99.1,2.92,0,"soldout"],
+ ["Women Khakhi Pure Linen Halter Neck Top","Halter Neck Top",108,46,145601,70.1,2.77,17,"good"],
+ ["Women Cream Pure Linen Collared Shirt Top","Collared Shirt Top",105,34,163811,75.5,2.69,13,"good"],
+ ["Women Black Pure Linen Collared Shirt Top","Collared Shirt Top",68,2,112708,97.1,1.74,1,"soldout"],
+ ["Women Khakhi Pure Linen Notch Collar Shirt","Notch Collar Shirt",54,34,90198,61.4,1.38,25,"ok"],
+ ["Women Blush Pink Pure Linen Halter Neck Top","Halter Neck Top",53,47,67262,53.0,1.36,35,"ok"],
+ ["Women Rose Taupe Pure Linen Notch Collar Shirt","Notch Collar Shirt",49,23,90133,68.1,1.26,18,"good"],
+ ["Women Black Pure Linen Halter Neck Top","Halter Neck Top",47,15,66141,75.8,1.21,12,"good"],
+ ["Women Cream Pure Linen Halter Neck Top","Halter Neck Top",40,116,50159,25.6,1.03,113,"over"],
+ ["Men Rose Taupe Pure Linen Full Sleeve Shirt","Full Sleeve Shirt",38,62,66347,38.0,0.97,64,"slow"],
+ ["Women Blush Pink Pure Linen Notch Collar Shirt","Notch Collar Shirt",35,41,59089,46.1,0.90,46,"ok"],
+ ["Men Blush Pink Pure Linen Full Sleeve Shirt","Full Sleeve Shirt",33,39,62108,45.8,0.85,46,"ok"],
+ ["Men Blush Pink Pure Linen Short Sleeve Shirt","Short Sleeve Shirt",32,56,53526,36.4,0.82,68,"slow"],
+ ["Men Cream Pure Linen Short Sleeve Shirt","Short Sleeve Shirt",30,98,51288,23.4,0.77,127,"over"],
+ ["Men Rose Taupe Pure Linen Short Sleeve Shirt","Short Sleeve Shirt",29,45,47117,39.2,0.74,61,"slow"],
+ ["Men Cream Pure Linen Full Sleeve Shirt","Full Sleeve Shirt",27,68,53603,28.4,0.69,98,"slow"],
+ ["Men Khakhi Pure Linen Full Sleeve Shirt","Full Sleeve Shirt",27,65,47052,29.3,0.69,94,"slow"],
+ ["Men Khakhi Pure Linen Short Sleeve Shirt","Short Sleeve Shirt",22,36,33788,37.9,0.56,64,"slow"],
+ ["Women Cream Pure Linen Notch Collar Shirt","Notch Collar Shirt",7,34,13166,17.1,0.18,189,"over"],
+ ["Men White Linen Blend Pant & Light Pink Pure Linen SS Shirt","Combo (Feb 13)",0,0,0,null,0,null,"dead"],
+ ["Men Black Linen Blend Pant & Taupe Pure Linen SS Shirt","Combo (Feb 13)",0,0,0,null,0,null,"dead"]
+];
+const WEEKS = [["Jun 8",178],["Jun 15",295],["Jun 22",231],["Jun 29",221],["Jul 6",213],["Jul 13",154],["Jul 20*",33]];
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const tip = document.getElementById('tip');
+function showTip(e, html){ tip.innerHTML = html; tip.style.display='block';
+  const x = Math.min(e.clientX + 14, window.innerWidth - 190); tip.style.left = x+'px'; tip.style.top = (e.clientY + 14)+'px'; }
+function hideTip(){ tip.style.display='none'; }
+
+/* ---- weekly column chart ---- */
+(function(){
+  const svg = document.getElementById('weekly');
+  const W = 1020, H = 210, m = {t: 16, r: 12, b: 28, l: 40};
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const max = 300, ticks = [0, 100, 200, 300];
+  const n = WEEKS.length, slot = iw / n, bw = Math.min(64, slot * 0.55);
+  let s = '';
+  ticks.forEach(t => { const y = m.t + ih - (t/max)*ih;
+    s += `<line x1="${m.l}" y1="${y}" x2="${W-m.r}" y2="${y}" stroke="${t===0?css('--baseline'):css('--grid')}" stroke-width="1"/>`;
+    s += `<text class="axis-lbl" x="${m.l-8}" y="${y+4}" text-anchor="end">${t}</text>`; });
+  WEEKS.forEach((d, i) => {
+    const h = (d[1]/max)*ih, x = m.l + slot*i + (slot-bw)/2, y = m.t + ih - h;
+    const partial = d[0].includes('*');
+    s += `<path d="M${x},${m.t+ih} L${x},${y+4} Q${x},${y} ${x+4},${y} L${x+bw-4},${y} Q${x+bw},${y} ${x+bw},${y+4} L${x+bw},${m.t+ih} Z"
+      fill="${css('--accent')}" fill-opacity="${partial?0.45:1}" class="wbar" data-i="${i}"/>`;
+    s += `<text class="bar-lbl" x="${x+bw/2}" y="${y-6}" text-anchor="middle">${d[1]}</text>`;
+    s += `<text class="axis-lbl" x="${x+bw/2}" y="${H-8}" text-anchor="middle">${d[0]}</text>`;
+  });
+  svg.innerHTML = s;
+  svg.querySelectorAll('.wbar').forEach(b => {
+    b.addEventListener('mousemove', e => { const d = WEEKS[+b.dataset.i];
+      showTip(e, `<div class="tt">Week of ${d[0].replace('*','')}</div><div class="tv">${d[1]} units${d[0].includes('*')?' (partial week)':''} · ${(d[1]/7).toFixed(1)}/day</div>`); });
+    b.addEventListener('mouseleave', hideTip);
+  });
+})();
+
+/* ---- category rows ---- */
+(function(){
+  const C = [
+    ["Collared Shirt Top", 93.8, 14.44, 3, 37, 563],
+    ["Halter Neck Top", 59.7, 9.72, 26, 256, 379],
+    ["Notch Collar Shirt", 52.3, 3.72, 36, 132, 145],
+    ["Full Sleeve Shirt (Men)", 34.8, 3.21, 73, 234, 125],
+    ["Short Sleeve Shirt (Men)", 32.5, 2.90, 81, 235, 113]
+  ];
+  const seq = [css('--seq-650'), css('--seq-550'), css('--seq-450'), css('--seq-350'), css('--seq-250')];
+  document.getElementById('cats').innerHTML = C.map((c, i) => `
+    <div class="catrow" data-i="${i}">
+      <div class="nm">${c[0]}</div>
+      <div class="track"><div class="fill" style="width:${c[1]}%;background:${seq[i]}"></div><span class="pct" style="${c[1] > 75 ? 'color:#fff' : ''}">${c[1]}%</span></div>
+      <div class="meta">${c[2].toFixed(1)}/day · DOH ${c[3]} · ${c[4]} left</div>
+    </div>`).join('');
+  document.querySelectorAll('.catrow').forEach(r => {
+    const c = C[+r.dataset.i];
+    r.addEventListener('mousemove', e => showTip(e, `<div class="tt">${c[0]}</div><div class="tv">${c[5]} sold · STR ${c[1]}% · ${c[2]}/day · DOH ${c[3]} · ${c[4]} units left</div>`));
+    r.addEventListener('mouseleave', hideTip);
+  });
+})();
+
+/* ---- gender bars ---- */
+(function(){
+  const G = [["Women (14 styles)", 1087, 71.9], ["Men (8 styles)", 238, 33.7]];
+  document.getElementById('gender').innerHTML = G.map((g,i) => `
+    <div class="catrow" style="grid-template-columns:130px 1fr 84px">
+      <div class="nm">${g[0]}</div>
+      <div class="track" style="height:18px"><div class="fill" style="width:${g[1]/1087*100}%;background:${i? css('--seq-300') : css('--seq-550')}"></div></div>
+      <div class="meta">${g[1].toLocaleString()} units</div>
+    </div>`).join('');
+})();
+
+/* ---- product table ---- */
+const badge = f => ({
+  soldout: '<span class="badge b-crit">▲ Sold out / restock</span>',
+  good: '<span class="badge b-good">✓ Healthy</span>',
+  ok: '<span class="badge b-warn">● Watch</span>',
+  slow: '<span class="badge b-serious">▼ Slow mover</span>',
+  over: '<span class="badge b-serious">▼ Overstocked</span>',
+  dead: '<span class="badge b-crit">✕ No sales, no stock</span>'
+}[f]);
+const fmtINR = v => '₹' + v.toLocaleString('en-IN');
+let sortK = 'sold', sortDir = -1;
+function rowVal(r, k){ return {title: r[0], sold: r[2], inventory: r[3], sales: r[4], str: r[5] ?? -1, ipd: r[6], doh: r[7] ?? 1e9, flag: r[8]}[k]; }
+function renderTable(){
+  const rows = [...P].sort((a,b) => { const va = rowVal(a, sortK), vb = rowVal(b, sortK);
+    return (va > vb ? 1 : va < vb ? -1 : 0) * sortDir; });
+  document.querySelector('#tbl tbody').innerHTML = rows.map(r => `
+    <tr>
+      <td><span class="t">${r[0]}</span><br><span class="c">${r[1]}</span></td>
+      <td class="num">${r[2]}</td>
+      <td class="num">${r[3]}</td>
+      <td class="num">${r[5]===null?'—':`<span class="mini"><i style="width:${r[5]}%"></i></span>${r[5].toFixed(1)}%`}</td>
+      <td class="num">${r[6].toFixed(2)}</td>
+      <td class="num">${r[7]===null?'—':r[7]}</td>
+      <td class="num">${fmtINR(r[4])}</td>
+      <td>${badge(r[8])}</td>
+    </tr>`).join('');
+}
+document.querySelectorAll('#tbl th').forEach(th => th.addEventListener('click', () => {
+  const k = th.dataset.k; if (sortK === k) sortDir *= -1; else { sortK = k; sortDir = k === 'title' ? 1 : -1; }
+  renderTable();
+}));
+renderTable();
+</script>
+</body>
+</html>
