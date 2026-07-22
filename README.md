@@ -4,7 +4,7 @@ Standard and reference templates for the post-launch performance report publishe
 
 ## Contents
 
-- `standard/SAADAA-Post-Launch-Report-Standard.docx` — the reporting standard (v1.6): 9 report sections, cadence (Day-14 Pulse / Day-45 Full), canonical metric definitions & formulas, data sources, verdict framework, publishing checklist.
+- `standard/SAADAA-Post-Launch-Report-Standard.docx` — the reporting standard (v1.7): 9 report sections, cadence (Day-14 Pulse / Day-45 Full), canonical metric definitions & formulas, data sources, verdict framework, publishing checklist.
 - `sample-report/SAMPLE-launch-report-pure-linen.html` — interactive reference report (open in any browser). Follows the standard end-to-end using the June 2026 Pure Linen launch. Sections tagged REAL use live Shopify data; SAMPLE figures are placeholders. Includes the channel filter (All / Website / Amazon / Myntra / Store).
 - `sample-report/pure-linen-exploration-dashboard.html` — the original exploration dashboard for the Pure Linen launch (real data).
 
